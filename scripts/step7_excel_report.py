@@ -480,7 +480,18 @@ ws8.freeze_panes = "A5"
 ws8.auto_filter.ref = f"A4:{get_column_letter(len(display_cols))}4"
 
 # ─── Save ────────────────────────────────────────────────────────────────────
-wb.save(EXCEL_REPORT)
+try:
+    wb.save(EXCEL_REPORT)
+except PermissionError:
+    print("=" * 55)
+    print("  STEP 7 - Excel Report Could Not Be Saved")
+    print("=" * 55)
+    print(f"  File is locked: {EXCEL_REPORT}")
+    print("  Close the Excel workbook or File Explorer preview pane, then rerun:")
+    print("      python run_pipeline.py --step 7")
+    print("=" * 55)
+    sys.exit(1)
+
 print("=" * 55)
 print("  STEP 7 — Excel Report Generated")
 print("=" * 55)

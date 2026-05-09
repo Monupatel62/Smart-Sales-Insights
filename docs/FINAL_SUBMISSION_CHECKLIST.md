@@ -7,6 +7,7 @@ Use this checklist before submitting or presenting the Smart Sales Insights proj
 - [ ] Run `pip install -r requirements.txt`
 - [ ] Run `python run_pipeline.py`
 - [ ] Confirm Step 8 validation passes
+- [ ] Optional: run `streamlit run app.py` for localhost dashboard
 - [ ] Confirm MySQL credentials are updated if using `--mysql`
 - [ ] Confirm `git status` is clean
 
@@ -43,6 +44,7 @@ Use this checklist before submitting or presenting the Smart Sales Insights proj
 - [ ] DAX files are included for dashboard build
 - [ ] Presentation deck opens correctly
 - [ ] Presentation previews are readable
+- [ ] Localhost dashboard opens at `http://localhost:8501`
 
 ## Presentation Readiness
 

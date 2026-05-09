@@ -20,6 +20,7 @@ Thumbs.db
 
 # Runtime/cache artifacts
 *.log
+~$*.xlsx
 .pytest_cache/
 .mypy_cache/
 scratch/

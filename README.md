@@ -68,6 +68,18 @@ Run the complete pipeline without MySQL:
 python run_pipeline.py
 ```
 
+Run the pipeline with your own existing raw CSV:
+
+```bash
+python run_pipeline.py --use-existing-data
+```
+
+This skips Step 1 and uses:
+
+```text
+data/raw/sales_data_raw.csv
+```
+
 Run with optional MySQL loading:
 
 ```bash
@@ -169,6 +181,22 @@ python run_pipeline.py --step 8
 ```
 
 This checks the generated CSV files, analysis cache, chart files, Excel workbook sheets, forecast horizon, and key business totals.
+
+## Localhost Dashboard
+
+Run the interactive Streamlit dashboard:
+
+```bash
+streamlit run app.py
+```
+
+Then open:
+
+```text
+http://localhost:8501
+```
+
+Use this dashboard to explore KPIs, filters, trends, regions, categories, top products, customers, discount impact, and forecast results.
 
 ## Submission Support
 

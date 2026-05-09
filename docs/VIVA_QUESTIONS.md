@@ -48,3 +48,10 @@ It can be improved by using real ERP/CRM data, adding advanced forecasting model
 
 It covers the full workflow: data generation, cleaning, feature engineering, analysis, visualization, forecasting, Excel reporting, SQL support, Power BI guidance, and validation.
 
+## 13. How can a user analyze new data?
+
+The user can replace `data/raw/sales_data_raw.csv` with a CSV that has the required columns and run `python run_pipeline.py --use-existing-data`. This skips synthetic data generation and rebuilds the analytics outputs from the existing raw file.
+
+## 14. How can the dashboard be opened in a browser?
+
+The project includes a Streamlit dashboard. Run `streamlit run app.py`, then open `http://localhost:8501` in a browser.

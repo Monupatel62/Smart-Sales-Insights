@@ -7,6 +7,7 @@ Usage:
     python run_pipeline.py
     python run_pipeline.py --mysql
     python run_pipeline.py --step 5
+    python run_pipeline.py --use-existing-data
 """
 
 import argparse
@@ -29,9 +30,13 @@ STEPS = [
 ]
 
 
-def run_step(num, name, script, include_mysql=False):
+def run_step(num, name, script, include_mysql=False, use_existing_data=False):
     path = os.path.join(BASE, script)
     is_mysql = "mysql" in script.lower()
+    is_generate_data = num == 1
+    if is_generate_data and use_existing_data:
+        print(f"\n  SKIP  Step {num}: {name}  [using existing data/raw/sales_data_raw.csv]")
+        return None
     if is_mysql and not include_mysql:
         print(f"\n  SKIP  Step {num}: {name}  [pass --mysql to enable]")
         return None
@@ -39,7 +44,9 @@ def run_step(num, name, script, include_mysql=False):
     print(f"\n>> Step {num}: {name}")
     print("  " + "-" * 54)
     started = time.time()
-    result = subprocess.run([sys.executable, path], cwd=BASE)
+    env = os.environ.copy()
+    env.setdefault("PYTHONIOENCODING", "utf-8")
+    result = subprocess.run([sys.executable, path], cwd=BASE, env=env)
     elapsed = time.time() - started
 
     if result.returncode == 0:
@@ -54,6 +61,11 @@ def main():
     parser = argparse.ArgumentParser(description="Smart Sales Insights Pipeline")
     parser.add_argument("--mysql", action="store_true", help="Include optional MySQL loading step")
     parser.add_argument("--step", type=int, default=None, help="Run only one step number")
+    parser.add_argument(
+        "--use-existing-data",
+        action="store_true",
+        help="Skip Step 1 and process the existing data/raw/sales_data_raw.csv file",
+    )
     args = parser.parse_args()
 
     print("\n" + "=" * 64)
@@ -61,6 +73,7 @@ def main():
     print("=" * 64)
     print(f"    Mode  : {'Single step (' + str(args.step) + ')' if args.step else 'Full pipeline'}")
     print(f"    MySQL : {'Enabled' if args.mysql else 'Skipped (--mysql to enable)'}")
+    print(f"    Data  : {'Existing raw CSV' if args.use_existing_data else 'Generated sample data'}")
     print("=" * 64)
 
     results = []
@@ -69,7 +82,13 @@ def main():
     for num, name, script in STEPS:
         if args.step and num != args.step:
             continue
-        ok = run_step(num, name, script, include_mysql=args.mysql)
+        ok = run_step(
+            num,
+            name,
+            script,
+            include_mysql=args.mysql,
+            use_existing_data=args.use_existing_data,
+        )
         results.append((num, name, ok))
         if ok is False:
             print(f"\n  Pipeline halted at Step {num}.")
@@ -101,6 +120,7 @@ def main():
     print("    SQL Schema    -> sql/schema_and_queries.sql")
     print("    Power BI      -> powerbi/PowerBI_Dashboard_Guide.md")
     print("    Validation    -> python run_pipeline.py --step 8")
+    print("    Existing data -> python run_pipeline.py --use-existing-data")
     print("=" * 64 + "\n")
 
 
