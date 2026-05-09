@@ -26,11 +26,11 @@ Businesses need a clear view of sales performance across regions, categories, pr
 ## 4. Pipeline Workflow
 
 1. `scripts/step1_generate_data.py` creates raw sales data with realistic noise.
-2. `scripts/step2_clean_data.py` removes duplicates, fills missing values, creates date/KPI features, and saves analysis tables.
+2. `scripts/step2_clean_data.py` removes duplicates, fills missing values, creates date/KPI features, segments customers, flags product profitability signals, and saves analysis tables.
 3. `scripts/step3_load_mysql.py` optionally loads cleaned data into MySQL.
 4. `scripts/step4_analysis.py` prints business analysis to the console.
 5. `scripts/step5_visualizations.py` generates chart images.
-6. `scripts/step6_forecasting.py` builds a regression forecast.
+6. `scripts/step6_forecasting.py` compares forecasting models and builds a regression forecast.
 7. `scripts/step7_excel_report.py` creates the formatted Excel report.
 
 ## 5. Key Outputs
@@ -53,12 +53,12 @@ Businesses need a clear view of sales performance across regions, categories, pr
 
 ## 7. Forecasting Approach
 
-The project aggregates monthly sales and profit, trains linear regression models, evaluates them on a time-based train/test split, and predicts the next 6 months. The forecast output includes predicted sales, predicted profit, margin, and confidence interval columns.
+The project aggregates monthly sales and profit, compares Linear Regression, Polynomial Regression, Random Forest, and a 6-month Moving Average baseline on a time-based train/test split, then predicts the next 6 months with Linear Regression. The forecast output includes predicted sales, predicted profit, margin, and confidence interval columns.
 
 ## 8. Future Improvements
 
-- Add customer segmentation such as high-value, medium-value, and low-value customers.
-- Compare multiple forecasting models such as moving average, random forest, ARIMA, or Prophet.
 - Add automated tests for each pipeline step.
 - Create a final Power BI `.pbix` dashboard file.
 - Add scheduled refresh or automated email delivery for reports.
+- Add real ERP/CRM data ingestion.
+- Add advanced forecasting models such as ARIMA or Prophet.

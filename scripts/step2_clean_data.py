@@ -86,12 +86,16 @@ kpis = {
     "avg_order_value":  df["Sales_Amount"].mean(),
     "avg_margin":       df["Profit_Margin_%"].mean(),
     "total_units":      df["Quantity"].sum(),
+    "avg_discount":     df["Discount_%"].mean(),
 }
 
 monthly = (df.groupby("YearMonth", as_index=False)
              .agg(Sales=("Sales_Amount","sum"), Profit=("Profit","sum"),
                   Orders=("Order_ID","count"), Units=("Quantity","sum"))
              .sort_values("YearMonth"))
+
+kpis["best_month"] = monthly.loc[monthly["Sales"].idxmax(), "YearMonth"]
+kpis["worst_month"] = monthly.loc[monthly["Sales"].idxmin(), "YearMonth"]
 
 region = (df.groupby("Region", as_index=False)
             .agg(Sales=("Sales_Amount","sum"), Profit=("Profit","sum"),
@@ -118,6 +122,54 @@ top_customers = (df.groupby("Customer_ID", as_index=False)
                    .sort_values("Sales", ascending=False)
                    .round(2))
 
+repeat_customers = int((top_customers["Orders"] > 1).sum())
+kpis["repeat_customers"] = repeat_customers
+kpis["repeat_customer_rate_%"] = round(repeat_customers / kpis["total_customers"] * 100, 2)
+
+customer_segments = top_customers.copy()
+customer_segments["Segment"] = pd.qcut(
+    customer_segments["Sales"],
+    q=[0, 0.5, 0.8, 1.0],
+    labels=["Low Value", "Medium Value", "High Value"],
+    duplicates="drop",
+)
+customer_segment_summary = (customer_segments.groupby("Segment", observed=True)
+                              .agg(Customers=("Customer_ID","count"),
+                                   Sales=("Sales","sum"),
+                                   Profit=("Profit","sum"),
+                                   Avg_Orders=("Orders","mean"),
+                                   Avg_Margin=("Margin","mean"))
+                              .reset_index()
+                              .round(2))
+customer_segment_summary["Sales_Share_%"] = (
+    customer_segment_summary["Sales"] / customer_segment_summary["Sales"].sum() * 100
+).round(1)
+
+product_profitability = top_products.copy()
+product_profitability["Sales_Rank"] = product_profitability["Sales"].rank(
+    method="dense", ascending=False
+).astype(int)
+product_profitability["Margin_Rank"] = product_profitability["Margin"].rank(
+    method="dense", ascending=False
+).astype(int)
+product_profitability["Signal"] = np.select(
+    [
+        (product_profitability["Sales_Rank"] <= 10) & (product_profitability["Margin"] < product_profitability["Margin"].median()),
+        (product_profitability["Sales_Rank"] > 10) & (product_profitability["Margin"] >= product_profitability["Margin"].quantile(0.75)),
+    ],
+    ["High Sales / Lower Margin", "Lower Sales / High Margin"],
+    default="Balanced",
+)
+
+discount_summary = (df.groupby("Discount_%", as_index=False)
+                      .agg(Orders=("Order_ID","count"),
+                           Sales=("Sales_Amount","sum"),
+                           Profit=("Profit","sum"),
+                           Avg_Order_Value=("Sales_Amount","mean"),
+                           Margin=("Profit_Margin_%","mean"))
+                      .sort_values("Discount_%")
+                      .round(2))
+
 yearly = (df.groupby("Year", as_index=False)
             .agg(Sales=("Sales_Amount","sum"), Profit=("Profit","sum"),
                  Orders=("Order_ID","count"), Units=("Quantity","sum"))
@@ -143,6 +195,10 @@ analysis = {
     "category": category, "top_products": top_products,
     "top_customers": top_customers, "yearly": yearly,
     "quarterly": quarterly, "sales_rep": sales_rep,
+    "customer_segments": customer_segments,
+    "customer_segment_summary": customer_segment_summary,
+    "product_profitability": product_profitability,
+    "discount_summary": discount_summary,
 }
 
 # ─── Save ────────────────────────────────────────────────────────────────────
@@ -163,4 +219,5 @@ print(f"    Total Profit    : ${kpis['total_profit']:>13,.2f}")
 print(f"    Total Orders    : {kpis['total_orders']:>14,}")
 print(f"    Avg Order Value : ${kpis['avg_order_value']:>13,.2f}")
 print(f"    Avg Margin      : {kpis['avg_margin']:>13.2f}%")
+print(f"    Repeat Customers: {kpis['repeat_customers']:>14,}")
 print("=" * 55)
