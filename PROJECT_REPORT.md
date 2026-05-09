@@ -1,0 +1,64 @@
+# Smart Sales Insights - Project Report
+
+## 1. Problem Statement
+
+Businesses need a clear view of sales performance across regions, categories, products, customers, and sales representatives. This project builds an end-to-end analytics pipeline that converts raw sales transactions into cleaned data, business insights, charts, forecasts, SQL analysis queries, and an Excel dashboard report.
+
+## 2. Objectives
+
+- Generate and clean realistic sales data for 2022-2024.
+- Build reusable analysis tables for KPIs, trends, regions, categories, products, customers, and sales reps.
+- Create visual reports using Python charts and Excel.
+- Forecast sales and profit for the next 6 months.
+- Provide optional MySQL schema and Power BI dashboard guidance.
+
+## 3. Technology Stack
+
+| Area | Tools |
+|------|-------|
+| Data processing | Python, Pandas, NumPy |
+| Visualization | Matplotlib, Seaborn |
+| Forecasting | Scikit-learn |
+| Reporting | OpenPyXL, Excel |
+| Database | MySQL, SQLAlchemy |
+| BI dashboard | Power BI |
+
+## 4. Pipeline Workflow
+
+1. `scripts/step1_generate_data.py` creates raw sales data with realistic noise.
+2. `scripts/step2_clean_data.py` removes duplicates, fills missing values, creates date/KPI features, and saves analysis tables.
+3. `scripts/step3_load_mysql.py` optionally loads cleaned data into MySQL.
+4. `scripts/step4_analysis.py` prints business analysis to the console.
+5. `scripts/step5_visualizations.py` generates chart images.
+6. `scripts/step6_forecasting.py` builds a regression forecast.
+7. `scripts/step7_excel_report.py` creates the formatted Excel report.
+
+## 5. Key Outputs
+
+- Cleaned dataset: `data/cleaned/sales_data_cleaned.csv`
+- Forecast dataset: `data/cleaned/sales_forecast.csv`
+- Charts: `reports/charts/`
+- Excel report: `reports/excel/Smart_Sales_Insights_Report.xlsx`
+- SQL schema and queries: `sql/schema_and_queries.sql`
+- Power BI guide: `powerbi/PowerBI_Dashboard_Guide.md`
+
+## 6. Current Business Highlights
+
+- Total cleaned records: 3,000
+- Historical period: January 2022 to December 2024
+- Total sales: about $17.95M
+- Total profit: about $8.60M
+- Top category: Electronics
+- Strongest region in current data: South
+
+## 7. Forecasting Approach
+
+The project aggregates monthly sales and profit, trains linear regression models, evaluates them on a time-based train/test split, and predicts the next 6 months. The forecast output includes predicted sales, predicted profit, margin, and confidence interval columns.
+
+## 8. Future Improvements
+
+- Add customer segmentation such as high-value, medium-value, and low-value customers.
+- Compare multiple forecasting models such as moving average, random forest, ARIMA, or Prophet.
+- Add automated tests for each pipeline step.
+- Create a final Power BI `.pbix` dashboard file.
+- Add scheduled refresh or automated email delivery for reports.
