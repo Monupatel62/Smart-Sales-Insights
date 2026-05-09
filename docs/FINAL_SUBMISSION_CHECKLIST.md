@@ -22,6 +22,8 @@ Use this checklist before submitting or presenting the Smart Sales Insights proj
 - [ ] `data/cleaned/sales_forecast.csv`
 - [ ] `reports/charts/`
 - [ ] `reports/excel/Smart_Sales_Insights_Report.xlsx`
+- [ ] `reports/presentation/Smart_Sales_Insights_Presentation.pptx`
+- [ ] `reports/presentation/previews/`
 - [ ] `sql/schema_and_queries.sql`
 - [ ] `powerbi/PowerBI_Dashboard_Guide.md`
 
@@ -33,6 +35,8 @@ Use this checklist before submitting or presenting the Smart Sales Insights proj
 - [ ] Excel workbook opens correctly
 - [ ] Excel workbook has 8 sheets
 - [ ] Power BI guide includes data import, DAX, pages, and theme
+- [ ] Presentation deck opens correctly
+- [ ] Presentation previews are readable
 
 ## Presentation Readiness
 
@@ -43,4 +47,3 @@ Use this checklist before submitting or presenting the Smart Sales Insights proj
 - [ ] Explain customer segmentation
 - [ ] Explain forecasting model comparison
 - [ ] Mention project limitations and future scope
-

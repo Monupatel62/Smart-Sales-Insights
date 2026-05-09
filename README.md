@@ -115,6 +115,8 @@ python run_pipeline.py --step 5
 | Analysis cache | `data/cleaned/analysis_results.pkl` |
 | Charts | `reports/charts/` |
 | Excel report | `reports/excel/Smart_Sales_Insights_Report.xlsx` |
+| Presentation deck | `reports/presentation/Smart_Sales_Insights_Presentation.pptx` |
+| Presentation previews | `reports/presentation/previews/` |
 | SQL schema/queries | `sql/schema_and_queries.sql` |
 | Power BI guide | `powerbi/PowerBI_Dashboard_Guide.md` |
 | Validation step | `scripts/step8_validate_outputs.py` |

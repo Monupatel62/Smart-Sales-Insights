@@ -22,6 +22,7 @@ Thumbs.db
 *.log
 .pytest_cache/
 .mypy_cache/
+scratch/
 
 # Optional large/generated local exports
 *.pbix
