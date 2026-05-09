@@ -26,6 +26,10 @@ Use this checklist before submitting or presenting the Smart Sales Insights proj
 - [ ] `reports/presentation/previews/`
 - [ ] `sql/schema_and_queries.sql`
 - [ ] `powerbi/PowerBI_Dashboard_Guide.md`
+- [ ] `powerbi/smart_sales_measures.dax`
+- [ ] `powerbi/date_table.dax`
+- [ ] `powerbi/smart_sales_theme.json`
+- [ ] `powerbi/PowerBI_Build_Checklist.md`
 
 ## Output Review
 
@@ -35,6 +39,8 @@ Use this checklist before submitting or presenting the Smart Sales Insights proj
 - [ ] Excel workbook opens correctly
 - [ ] Excel workbook has 8 sheets
 - [ ] Power BI guide includes data import, DAX, pages, and theme
+- [ ] Power BI theme JSON is valid
+- [ ] DAX files are included for dashboard build
 - [ ] Presentation deck opens correctly
 - [ ] Presentation previews are readable
 

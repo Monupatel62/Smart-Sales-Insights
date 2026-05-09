@@ -1,0 +1,145 @@
+// Smart Sales Insights - Power BI Measures
+// Create a table named _Measures, then add these measures.
+
+Total Sales =
+SUM(sales_data_cleaned[Sales_Amount])
+
+Total Profit =
+SUM(sales_data_cleaned[Profit])
+
+Total Cost =
+SUM(sales_data_cleaned[Cost])
+
+Total Orders =
+DISTINCTCOUNT(sales_data_cleaned[Order_ID])
+
+Unique Customers =
+DISTINCTCOUNT(sales_data_cleaned[Customer_ID])
+
+Repeat Customers =
+COUNTROWS(
+    FILTER(
+        VALUES(sales_data_cleaned[Customer_ID]),
+        CALCULATE(DISTINCTCOUNT(sales_data_cleaned[Order_ID])) > 1
+    )
+)
+
+Repeat Customer Rate % =
+DIVIDE([Repeat Customers], [Unique Customers], 0)
+
+Total Units =
+SUM(sales_data_cleaned[Quantity])
+
+Avg Order Value =
+DIVIDE([Total Sales], [Total Orders], 0)
+
+Profit Margin % =
+DIVIDE([Total Profit], [Total Sales], 0)
+
+Avg Discount % =
+AVERAGE(sales_data_cleaned[Discount])
+
+Sales Share % =
+DIVIDE(
+    [Total Sales],
+    CALCULATE([Total Sales], ALLSELECTED(sales_data_cleaned)),
+    0
+)
+
+YoY Sales Growth % =
+VAR PriorYearSales =
+    CALCULATE([Total Sales], DATEADD(DateTable[Date], -1, YEAR))
+RETURN
+    DIVIDE([Total Sales] - PriorYearSales, PriorYearSales, BLANK())
+
+YoY Profit Growth % =
+VAR PriorYearProfit =
+    CALCULATE([Total Profit], DATEADD(DateTable[Date], -1, YEAR))
+RETURN
+    DIVIDE([Total Profit] - PriorYearProfit, PriorYearProfit, BLANK())
+
+MoM Sales Growth % =
+VAR PriorMonthSales =
+    CALCULATE([Total Sales], DATEADD(DateTable[Date], -1, MONTH))
+RETURN
+    DIVIDE([Total Sales] - PriorMonthSales, PriorMonthSales, BLANK())
+
+QoQ Sales Growth % =
+VAR PriorQuarterSales =
+    CALCULATE([Total Sales], DATEADD(DateTable[Date], -1, QUARTER))
+RETURN
+    DIVIDE([Total Sales] - PriorQuarterSales, PriorQuarterSales, BLANK())
+
+Cumulative Sales =
+CALCULATE(
+    [Total Sales],
+    FILTER(
+        ALLSELECTED(DateTable[Date]),
+        DateTable[Date] <= MAX(DateTable[Date])
+    )
+)
+
+Product Sales Rank =
+RANKX(
+    ALLSELECTED(sales_data_cleaned[Product]),
+    [Total Sales],
+    ,
+    DESC,
+    Dense
+)
+
+Region Sales Rank =
+RANKX(
+    ALLSELECTED(sales_data_cleaned[Region]),
+    [Total Sales],
+    ,
+    DESC,
+    Dense
+)
+
+Top Product =
+VAR RankedProducts =
+    TOPN(
+        1,
+        SUMMARIZE(
+            sales_data_cleaned,
+            sales_data_cleaned[Product],
+            "SalesValue", [Total Sales]
+        ),
+        [SalesValue],
+        DESC
+    )
+RETURN
+    CONCATENATEX(RankedProducts, sales_data_cleaned[Product], ", ")
+
+Top Region =
+VAR RankedRegions =
+    TOPN(
+        1,
+        SUMMARIZE(
+            sales_data_cleaned,
+            sales_data_cleaned[Region],
+            "SalesValue", [Total Sales]
+        ),
+        [SalesValue],
+        DESC
+    )
+RETURN
+    CONCATENATEX(RankedRegions, sales_data_cleaned[Region], ", ")
+
+Forecast Sales Total =
+SUM(sales_forecast[Predicted_Sales])
+
+Forecast Profit Total =
+SUM(sales_forecast[Predicted_Profit])
+
+Forecast Margin % =
+DIVIDE([Forecast Profit Total], [Forecast Sales Total], 0)
+
+Report Title =
+VAR SelectedYear =
+    SELECTEDVALUE(DateTable[Year], "All Years")
+VAR SelectedRegion =
+    SELECTEDVALUE(sales_data_cleaned[Region], "All Regions")
+RETURN
+    "Smart Sales Insights - " & SelectedYear & " | " & SelectedRegion

@@ -1,0 +1,14 @@
+DateTable =
+ADDCOLUMNS(
+    CALENDAR(DATE(2022, 1, 1), DATE(2025, 12, 31)),
+    "Year", YEAR([Date]),
+    "Month", MONTH([Date]),
+    "MonthName", FORMAT([Date], "MMM"),
+    "MonthNumber", MONTH([Date]),
+    "Quarter", QUARTER([Date]),
+    "QtrLabel", "Q" & QUARTER([Date]),
+    "YearMonth", FORMAT([Date], "YYYY-MM"),
+    "YearQuarter", FORMAT([Date], "YYYY") & "-Q" & QUARTER([Date]),
+    "WeekNum", WEEKNUM([Date]),
+    "IsWeekend", IF(WEEKDAY([Date], 2) >= 6, TRUE, FALSE)
+)

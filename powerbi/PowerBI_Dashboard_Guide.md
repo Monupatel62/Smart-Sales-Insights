@@ -1,259 +1,201 @@
-# Smart Sales Insights — Power BI Dashboard Guide
+# Smart Sales Insights - Power BI Dashboard Guide
 
-## Data Import
+This guide explains how to build the Power BI dashboard from the project outputs.
 
-1. Open **Power BI Desktop**
-2. **Home → Get Data → Text/CSV**
-3. Import `data/cleaned/sales_data_cleaned.csv`
-4. Import `data/cleaned/sales_forecast.csv`
-5. Click **Transform Data**
+## Files To Use
 
-### Power Query — sales_data_cleaned
-| Column | Action |
-|--------|--------|
-| Order_Date | Change type → Date |
-| Sales_Amount, Cost, Profit, Unit_Price | Change type → Decimal Number |
-| Quantity, Year, Month, Quarter | Change type → Whole Number |
-| Discount_% | Change type → Decimal Number |
+| File | Purpose |
+|------|---------|
+| `data/cleaned/sales_data_cleaned.csv` | Historical cleaned sales data |
+| `data/cleaned/sales_forecast.csv` | 6-month forecast data |
+| `powerbi/date_table.dax` | DAX date table |
+| `powerbi/smart_sales_measures.dax` | Reusable BI measures |
+| `powerbi/smart_sales_theme.json` | Importable Power BI theme |
+| `powerbi/PowerBI_Build_Checklist.md` | Build and QA checklist |
 
-### Power Query — sales_forecast
-| Column | Action |
-|--------|--------|
-| Predicted_Sales, Predicted_Profit | Change type → Decimal Number |
-| Period | Change type → Text |
+## 1. Import Data
+
+1. Open Power BI Desktop.
+2. Select **Home > Get Data > Text/CSV**.
+3. Import `data/cleaned/sales_data_cleaned.csv`.
+4. Import `data/cleaned/sales_forecast.csv`.
+5. Click **Transform Data**.
+
+## 2. Power Query Type Setup
+
+### `sales_data_cleaned`
+
+| Column | Type |
+|--------|------|
+| `Order_Date` | Date |
+| `Sales_Amount`, `Cost`, `Profit`, `Unit_Price` | Decimal Number |
+| `Quantity`, `Year`, `Month`, `Quarter` | Whole Number |
+| `Discount_%`, `Profit_Margin_%` | Decimal Number |
+| `Order_ID`, `Customer_ID`, `Sales_Rep`, `Region`, `Category`, `Product` | Text |
+
+### `sales_forecast`
+
+| Column | Type |
+|--------|------|
+| `Period` | Text |
+| `Predicted_Sales`, `Predicted_Profit` | Decimal Number |
+| `Sales_Lower_95`, `Sales_Upper_95` | Decimal Number |
+| `Profit_Lower_95`, `Profit_Upper_95` | Decimal Number |
+| `Predicted_Margin_%` | Decimal Number |
 
 Click **Close & Apply**.
 
----
+## 3. Date Table
 
-## Date Table (DAX)
+Create a new table and paste the content from:
 
-In the Model view, create a new table:
-
-```dax
-DateTable =
-ADDCOLUMNS(
-    CALENDAR(DATE(2022, 1, 1), DATE(2025, 12, 31)),
-    "Year",        YEAR([Date]),
-    "Month",       MONTH([Date]),
-    "MonthName",   FORMAT([Date], "MMM"),
-    "Quarter",     QUARTER([Date]),
-    "QtrLabel",    "Q" & QUARTER([Date]),
-    "YearMonth",   FORMAT([Date], "YYYY-MM"),
-    "YearQuarter", FORMAT([Date], "YYYY") & "-Q" & QUARTER([Date]),
-    "WeekNum",     WEEKNUM([Date]),
-    "IsWeekend",   IF(WEEKDAY([Date], 2) >= 6, TRUE, FALSE)
-)
+```text
+powerbi/date_table.dax
 ```
 
-- Right-click DateTable → **Mark as Date Table** → Date column = `Date`
-- Create relationship: `DateTable[Date]` → `sales_data_cleaned[Order_Date]` (Many to One)
+Then:
 
----
+1. Right-click `DateTable`.
+2. Select **Mark as date table**.
+3. Choose `DateTable[Date]`.
+4. Create relationship:
+   - `DateTable[Date]` to `sales_data_cleaned[Order_Date]`
+   - Relationship type: Many to One
+   - Cross-filter direction: Single
 
-## DAX Measures
+## 4. Measures
 
-Create a new table called `_Measures` and add all measures there.
+Create a table called `_Measures`, then add the measures from:
 
-```dax
--- ── Core KPIs ──────────────────────────────────────────────────────────
-Total Sales =
-SUM(sales_data_cleaned[Sales_Amount])
-
-Total Profit =
-SUM(sales_data_cleaned[Profit])
-
-Total Cost =
-SUM(sales_data_cleaned[Cost])
-
-Total Orders =
-DISTINCTCOUNT(sales_data_cleaned[Order_ID])
-
-Unique Customers =
-DISTINCTCOUNT(sales_data_cleaned[Customer_ID])
-
-Total Units =
-SUM(sales_data_cleaned[Quantity])
-
-Avg Order Value =
-DIVIDE([Total Sales], [Total Orders], 0)
-
-Profit Margin % =
-DIVIDE([Total Profit], [Total Sales], 0)
-
--- ── Growth Measures ────────────────────────────────────────────────────
-YoY Sales Growth % =
-VAR CurYearSales =
-    CALCULATE([Total Sales],
-        YEAR(MAX(sales_data_cleaned[Order_Date])) = SELECTEDVALUE(DateTable[Year]))
-VAR PriorYearSales =
-    CALCULATE([Total Sales],
-        DATEADD(DateTable[Date], -1, YEAR))
-RETURN
-    DIVIDE(CurYearSales - PriorYearSales, PriorYearSales, BLANK())
-
-MoM Sales Growth % =
-VAR CurMonthSales  = [Total Sales]
-VAR PriorMonthSales =
-    CALCULATE([Total Sales],
-        DATEADD(DateTable[Date], -1, MONTH))
-RETURN
-    DIVIDE(CurMonthSales - PriorMonthSales, PriorMonthSales, BLANK())
-
-QoQ Sales Growth % =
-VAR CurQtrSales =
-    CALCULATE([Total Sales],
-        DATESQTD(DateTable[Date]))
-VAR PriorQtrSales =
-    CALCULATE([Total Sales],
-        DATEADD(DATESQTD(DateTable[Date]), -1, QUARTER))
-RETURN
-    DIVIDE(CurQtrSales - PriorQtrSales, PriorQtrSales, BLANK())
-
--- ── Running Totals ─────────────────────────────────────────────────────
-Cumulative Sales =
-CALCULATE(
-    [Total Sales],
-    FILTER(
-        ALLSELECTED(DateTable[Date]),
-        DateTable[Date] <= MAX(DateTable[Date])
-    )
-)
-
--- ── Rankings ───────────────────────────────────────────────────────────
-Product Sales Rank =
-RANKX(
-    ALLSELECTED(sales_data_cleaned[Product]),
-    [Total Sales],
-    ,
-    DESC,
-    Dense
-)
-
-Region Sales Rank =
-RANKX(
-    ALLSELECTED(sales_data_cleaned[Region]),
-    [Total Sales],
-    ,
-    DESC,
-    Dense
-)
-
--- ── Dynamic Title ──────────────────────────────────────────────────────
-Report Title =
-VAR SelYear   = SELECTEDVALUE(DateTable[Year], "All Years")
-VAR SelRegion = SELECTEDVALUE(sales_data_cleaned[Region], "All Regions")
-RETURN
-    "Sales Report — " & SelYear & " | " & SelRegion
+```text
+powerbi/smart_sales_measures.dax
 ```
 
----
+Important measures include:
 
-## Dashboard Pages
+- `Total Sales`
+- `Total Profit`
+- `Profit Margin %`
+- `Total Orders`
+- `Unique Customers`
+- `Repeat Customer Rate %`
+- `YoY Sales Growth %`
+- `Product Sales Rank`
+- `Forecast Sales Total`
+- `Forecast Profit Total`
+- `Report Title`
 
-### Page 1: Executive Overview (1280 × 720)
+## 5. Theme
 
-**Top Row — KPI Cards** (5 cards, equal width)
-| Card | Measure | Format |
-|------|---------|--------|
-| Total Sales | `[Total Sales]` | $#,0 |
-| Total Profit | `[Total Profit]` | $#,0 |
-| Profit Margin | `[Profit Margin %]` | 0.0% |
-| Total Orders | `[Total Orders]` | #,0 |
-| Avg Order Value | `[Avg Order Value]` | $#,0 |
+Import the theme:
 
-**Middle Row**
-- Line Chart (60% width): Monthly Sales & Profit Trend
-  - X-axis: DateTable[YearMonth]
-  - Values: `[Total Sales]`, `[Total Profit]`
-- Donut Chart (40% width): Sales by Category
-  - Legend: Category
-  - Values: `[Total Sales]`
+1. Go to **View > Themes > Browse for themes**.
+2. Select `powerbi/smart_sales_theme.json`.
 
-**Bottom Row**
-- Clustered Bar (50%): Region-wise Sales & Profit
-  - Y-axis: Region, X-axis: `[Total Sales]`, `[Total Profit]`
-- Table (50%): Top 5 Products
-  - Columns: Product, `[Total Sales]`, `[Profit Margin %]`, `[Product Sales Rank]`
+Color usage:
 
-**Slicers** (Right panel, vertical)
-- Year (Dropdown)
-- Region (Multi-select list)
-- Category (Multi-select list)
+| Meaning | Color |
+|---------|-------|
+| Sales | Blue `#2563EB` |
+| Profit | Green `#10B981` |
+| Warning/Forecast | Amber `#F59E0B` |
+| Negative/Alert | Red `#EF4444` |
+| Text | Navy `#1E3A5F` |
+| Background | Light slate `#F8FAFC` |
 
----
+## 6. Dashboard Pages
+
+### Page 1: Executive Overview
+
+Recommended visuals:
+
+- KPI Cards:
+  - `Total Sales`
+  - `Total Profit`
+  - `Profit Margin %`
+  - `Total Orders`
+  - `Avg Order Value`
+- Line chart:
+  - X-axis: `DateTable[YearMonth]`
+  - Values: `Total Sales`, `Total Profit`
+- Donut chart:
+  - Legend: `Category`
+  - Values: `Total Sales`
+- Bar chart:
+  - Axis: `Region`
+  - Values: `Total Sales`, `Total Profit`
+- Slicers:
+  - `DateTable[Year]`
+  - `Region`
+  - `Category`
 
 ### Page 2: Regional Deep Dive
 
-- **Filled Map**: Bubble = `[Total Sales]`, Color = `[Profit Margin %]`
-- **Matrix**: Rows=Region, Columns=Category, Values=`[Total Sales]`
-  - Enable conditional formatting → Data bars
-- **Waterfall Chart**: Region contribution to total sales
-- **Bar Chart**: Sales Rep performance filtered by selected Region
-- **Card Row**: Top Region, Top Category in Region, YoY Growth %
+Recommended visuals:
 
----
+- Bar chart: Region by `Total Sales`
+- Matrix: Region x Category with `Total Sales`
+- Sales rep leaderboard filtered by region
+- Cards: `Top Region`, `YoY Sales Growth %`
 
 ### Page 3: Product Performance
 
-- **Horizontal Bar** (sorted desc): Top 15 Products by `[Total Sales]`
-- **Scatter Plot**: X=`[Total Sales]`, Y=`[Profit Margin %]`, Size=`[Total Units]`
-  - Details: Product
-- **Tree Map**: Category → Product hierarchy, size=`[Total Sales]`
-- **Table**: Product | Category | Units | Sales | Profit | Margin | Rank
-  - Add conditional formatting color scale on Profit Margin column
+Recommended visuals:
 
----
+- Horizontal bar: Top 15 Products by `Total Sales`
+- Scatter plot:
+  - X: `Total Sales`
+  - Y: `Profit Margin %`
+  - Size: `Total Units`
+  - Details: `Product`
+- Table:
+  - Product
+  - Category
+  - Total Sales
+  - Total Profit
+  - Profit Margin %
+  - Product Sales Rank
 
-### Page 4: Sales Trends & Forecasting
+### Page 4: Customer and Sales Rep Analysis
 
-- **Line + Clustered Column** combo:
-  - Column: `[Total Sales]` (historical)
-  - Line: Forecast Predicted_Sales (from forecast table)
-  - X-axis: Period/YearMonth
-- **Area Chart**: Cumulative Sales by month
-- **Waterfall**: Monthly profit ups/downs
-- **Forecast Table**: Period | Pred Sales | 95% CI | Pred Profit | Margin
-- **KPI Cards**: 6-Month Forecast Total, Expected Profit, Predicted Margin
+Recommended visuals:
 
----
+- Top customers table
+- Sales rep leaderboard
+- Customer count and repeat customer rate cards
+- Category filters for customer behavior
 
-## Theme Colors
+### Page 5: Forecasting
 
-```json
-{
-  "name": "Smart Sales Theme",
-  "dataColors": [
-    "#2563EB", "#10B981", "#F59E0B", "#EF4444",
-    "#8B5CF6", "#06B6D4", "#F97316", "#84CC16"
-  ],
-  "background": "#F8FAFC",
-  "foreground": "#1E3A5F",
-  "tableAccent": "#2563EB",
-  "visualStyles": {}
-}
-```
+Recommended visuals:
 
-Save as `smart_sales_theme.json` and import via **View → Themes → Browse for themes**.
+- Forecast line chart:
+  - Axis: `sales_forecast[Period]`
+  - Values: `Predicted_Sales`, `Predicted_Profit`
+- Forecast table:
+  - Period
+  - Predicted Sales
+  - Sales Lower 95
+  - Sales Upper 95
+  - Predicted Profit
+  - Predicted Margin %
+- KPI Cards:
+  - `Forecast Sales Total`
+  - `Forecast Profit Total`
+  - `Forecast Margin %`
 
----
+## 7. Publish
 
-## Publish & Share
+1. Save the file as `Smart_Sales_Insights_Dashboard.pbix`.
+2. Select **File > Publish > Publish to Power BI**.
+3. In Power BI Service, configure scheduled refresh if needed.
 
-1. **File → Publish → Publish to Power BI** (requires Power BI account)
-2. In Power BI Service:
-   - **Workspace → Settings → Scheduled Refresh** — set daily refresh
-   - **Share** the dashboard with stakeholders
-   - Create a **Dashboard** by pinning visuals from the report
-   - **Embed** → SharePoint or Teams integration
+## 8. Refresh Workflow
 
-## Refresh Workflow (when new data arrives)
+When new data is available:
 
 ```bash
-# 1. Drop new CSV into data/raw/
-# 2. Re-run the pipeline
 python run_pipeline.py
-
-# 3. In Power BI Desktop: Home → Refresh
-# 4. Re-publish
 ```
+
+Then open Power BI Desktop and click **Refresh**.

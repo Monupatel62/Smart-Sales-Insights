@@ -79,6 +79,7 @@ Raw Data -> Cleaning -> Analysis Cache -> Charts -> Forecast -> Excel Report -> 
 - 8-sheet Excel report
 - SQL schema and queries
 - Power BI dashboard guide
+- Power BI DAX measures and theme files
 
 ## Slide 12: Future Scope
 
@@ -87,4 +88,3 @@ Raw Data -> Cleaning -> Analysis Cache -> Charts -> Forecast -> Excel Report -> 
 - Add automated scheduled refresh
 - Add advanced time-series models
 - Add pipeline tests and CI
-

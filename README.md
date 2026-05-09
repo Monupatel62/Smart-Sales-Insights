@@ -11,7 +11,7 @@ End-to-end sales analytics project using Python, SQL, Excel, and Power BI. The p
 - 10 chart outputs generated with Matplotlib and Seaborn.
 - 6-month sales and profit forecast using Scikit-learn.
 - Formatted multi-sheet Excel report.
-- Optional MySQL schema and Power BI dashboard guide.
+- Optional MySQL schema plus Power BI guide, DAX measures, and importable theme.
 
 ## Folder Structure
 
@@ -119,6 +119,9 @@ python run_pipeline.py --step 5
 | Presentation previews | `reports/presentation/previews/` |
 | SQL schema/queries | `sql/schema_and_queries.sql` |
 | Power BI guide | `powerbi/PowerBI_Dashboard_Guide.md` |
+| Power BI DAX measures | `powerbi/smart_sales_measures.dax` |
+| Power BI date table | `powerbi/date_table.dax` |
+| Power BI theme | `powerbi/smart_sales_theme.json` |
 | Validation step | `scripts/step8_validate_outputs.py` |
 | Submission docs | `docs/` |
 
@@ -177,7 +180,7 @@ The `docs/` folder includes:
 
 ## Future Scope
 
-- Build and attach a final Power BI `.pbix` dashboard.
+- Build and attach a final Power BI `.pbix` dashboard using the provided DAX and theme files.
 - Add automated tests for pipeline steps.
 - Add real ERP/CRM data ingestion.
 - Add scheduled report generation.

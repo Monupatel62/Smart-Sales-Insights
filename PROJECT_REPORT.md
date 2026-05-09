@@ -41,6 +41,7 @@ Businesses need a clear view of sales performance across regions, categories, pr
 - Excel report: `reports/excel/Smart_Sales_Insights_Report.xlsx`
 - SQL schema and queries: `sql/schema_and_queries.sql`
 - Power BI guide: `powerbi/PowerBI_Dashboard_Guide.md`
+- Power BI support files: `powerbi/smart_sales_measures.dax`, `powerbi/date_table.dax`, `powerbi/smart_sales_theme.json`
 
 ## 6. Current Business Highlights
 
@@ -58,7 +59,7 @@ The project aggregates monthly sales and profit, compares Linear Regression, Pol
 ## 8. Future Improvements
 
 - Add automated tests for each pipeline step.
-- Create a final Power BI `.pbix` dashboard file.
+- Create a final Power BI `.pbix` dashboard file using the prepared DAX and theme assets.
 - Add scheduled refresh or automated email delivery for reports.
 - Add real ERP/CRM data ingestion.
 - Add advanced forecasting models such as ARIMA or Prophet.
