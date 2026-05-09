@@ -1,0 +1,46 @@
+# Final Submission Checklist
+
+Use this checklist before submitting or presenting the Smart Sales Insights project.
+
+## Code and Pipeline
+
+- [ ] Run `pip install -r requirements.txt`
+- [ ] Run `python run_pipeline.py`
+- [ ] Confirm Step 8 validation passes
+- [ ] Confirm MySQL credentials are updated if using `--mysql`
+- [ ] Confirm `git status` is clean
+
+## Required Files
+
+- [ ] `README.md`
+- [ ] `PROJECT_REPORT.md`
+- [ ] `requirements.txt`
+- [ ] `run_pipeline.py`
+- [ ] `config.py`
+- [ ] `scripts/`
+- [ ] `data/cleaned/sales_data_cleaned.csv`
+- [ ] `data/cleaned/sales_forecast.csv`
+- [ ] `reports/charts/`
+- [ ] `reports/excel/Smart_Sales_Insights_Report.xlsx`
+- [ ] `sql/schema_and_queries.sql`
+- [ ] `powerbi/PowerBI_Dashboard_Guide.md`
+
+## Output Review
+
+- [ ] Cleaned dataset has 3,000 rows
+- [ ] Forecast file has 6 months
+- [ ] All 10 charts are generated
+- [ ] Excel workbook opens correctly
+- [ ] Excel workbook has 8 sheets
+- [ ] Power BI guide includes data import, DAX, pages, and theme
+
+## Presentation Readiness
+
+- [ ] Explain the problem statement clearly
+- [ ] Explain the pipeline flow from raw data to report
+- [ ] Show key KPIs and business insights
+- [ ] Explain data cleaning steps
+- [ ] Explain customer segmentation
+- [ ] Explain forecasting model comparison
+- [ ] Mention project limitations and future scope
+

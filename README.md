@@ -117,6 +117,8 @@ python run_pipeline.py --step 5
 | Excel report | `reports/excel/Smart_Sales_Insights_Report.xlsx` |
 | SQL schema/queries | `sql/schema_and_queries.sql` |
 | Power BI guide | `powerbi/PowerBI_Dashboard_Guide.md` |
+| Validation step | `scripts/step8_validate_outputs.py` |
+| Submission docs | `docs/` |
 
 ## Chart Outputs
 
@@ -152,6 +154,24 @@ The final forecast CSV uses the Linear Regression forecast and includes predicte
 - Which customer segments contribute most revenue?
 - Which products have strong sales but weaker margins?
 - What are the expected sales and profit for the next 6 months?
+
+## Validation
+
+The pipeline includes a final validation step:
+
+```bash
+python run_pipeline.py --step 8
+```
+
+This checks the generated CSV files, analysis cache, chart files, Excel workbook sheets, forecast horizon, and key business totals.
+
+## Submission Support
+
+The `docs/` folder includes:
+
+- `FINAL_SUBMISSION_CHECKLIST.md`
+- `PRESENTATION_OUTLINE.md`
+- `VIVA_QUESTIONS.md`
 
 ## Future Scope
 
