@@ -8,6 +8,7 @@ Use this checklist before submitting or presenting the Smart Sales Insights proj
 - [ ] Run `python run_pipeline.py`
 - [ ] Confirm Step 8 validation passes
 - [ ] Optional: run `streamlit run app.py` for localhost dashboard
+- [ ] Optional: test new data mode with `python run_pipeline.py --use-existing-data`
 - [ ] Confirm MySQL credentials are updated if using `--mysql`
 - [ ] Confirm `git status` is clean
 
@@ -39,6 +40,7 @@ Use this checklist before submitting or presenting the Smart Sales Insights proj
 - [ ] All 10 charts are generated
 - [ ] Excel workbook opens correctly
 - [ ] Excel workbook has 8 sheets
+- [ ] Streamlit dashboard opens and filters work
 - [ ] Power BI guide includes data import, DAX, pages, and theme
 - [ ] Power BI theme JSON is valid
 - [ ] DAX files are included for dashboard build

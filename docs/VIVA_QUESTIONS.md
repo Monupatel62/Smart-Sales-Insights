@@ -55,3 +55,7 @@ The user can replace `data/raw/sales_data_raw.csv` with a CSV that has the requi
 ## 14. How can the dashboard be opened in a browser?
 
 The project includes a Streamlit dashboard. Run `streamlit run app.py`, then open `http://localhost:8501` in a browser.
+
+## 15. What should be done if the Excel report step fails with a permission error?
+
+This usually means the Excel workbook is already open. Close the workbook or the File Explorer preview pane, then rerun `python run_pipeline.py --step 7` or the full pipeline.

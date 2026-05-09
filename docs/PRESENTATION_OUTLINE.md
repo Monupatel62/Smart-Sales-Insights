@@ -22,13 +22,14 @@ Businesses need a clear and repeatable way to understand sales performance, prof
 - Python: pipeline automation
 - Pandas and NumPy: data processing
 - Matplotlib and Seaborn: visualization
+- Plotly and Streamlit: interactive localhost dashboard
 - Scikit-learn: forecasting
 - MySQL and SQLAlchemy: database layer
 - Excel and Power BI: reporting
 
 ## Slide 5: Architecture
 
-Raw Data -> Cleaning -> Analysis Cache -> Charts -> Forecast -> Excel Report -> Power BI
+Raw Data -> Cleaning -> Analysis Cache -> Charts -> Forecast -> Excel Report -> Streamlit Dashboard -> Power BI
 
 ## Slide 6: Data Cleaning
 
@@ -77,11 +78,19 @@ Raw Data -> Cleaning -> Analysis Cache -> Charts -> Forecast -> Excel Report -> 
 - Forecast CSV
 - 10 chart PNG files
 - 8-sheet Excel report
+- Localhost Streamlit dashboard
 - SQL schema and queries
 - Power BI dashboard guide
 - Power BI DAX measures and theme files
 
-## Slide 12: Future Scope
+## Slide 12: New Data and Validation
+
+- Replace `data/raw/sales_data_raw.csv` for updated data
+- Run `python run_pipeline.py --use-existing-data`
+- Regenerate analytics, charts, forecast, and Excel report
+- Run validation with `python run_pipeline.py --step 8`
+
+## Slide 13: Future Scope
 
 - Create final `.pbix` Power BI dashboard
 - Add real ERP/CRM ingestion

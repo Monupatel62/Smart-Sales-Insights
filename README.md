@@ -1,43 +1,48 @@
 # Smart Sales Insights for Data Analytics
 
-End-to-end sales analytics project using Python, SQL, Excel, and Power BI. The project generates realistic sales data, cleans it, builds analysis tables, creates charts, forecasts future performance, and exports a formatted Excel report.
+End-to-end sales analytics project using Python, SQL, Excel, Streamlit, and Power BI. The project generates or accepts raw sales data, cleans it, builds analysis tables, creates charts, forecasts future performance, exports a formatted Excel report, and provides an interactive localhost dashboard.
 
 ## Project Highlights
 
 - 3,000 cleaned sales records across 2022-2024.
-- Automated 7-step Python pipeline.
+- Automated 8-step Python pipeline with output validation.
 - Business KPIs, regional/category/product/customer analysis.
 - Customer segmentation and product profitability signals.
 - 10 chart outputs generated with Matplotlib and Seaborn.
 - 6-month sales and profit forecast using Scikit-learn.
 - Formatted multi-sheet Excel report.
+- Interactive localhost dashboard using Streamlit and Plotly.
 - Optional MySQL schema plus Power BI guide, DAX measures, and importable theme.
 
 ## Folder Structure
 
 ```text
 smart_sales_project/
-├── config.py
-├── run_pipeline.py
-├── requirements.txt
-├── README.md
-├── PROJECT_REPORT.md
-├── scripts/
-│   ├── step1_generate_data.py
-│   ├── step2_clean_data.py
-│   ├── step3_load_mysql.py
-│   ├── step4_analysis.py
-│   ├── step5_visualizations.py
-│   ├── step6_forecasting.py
-│   └── step7_excel_report.py
-├── data/
-│   ├── raw/
-│   └── cleaned/
-├── reports/
-│   ├── charts/
-│   └── excel/
-├── sql/
-└── powerbi/
+|-- app.py
+|-- config.py
+|-- run_pipeline.py
+|-- requirements.txt
+|-- README.md
+|-- PROJECT_REPORT.md
+|-- scripts/
+|   |-- step1_generate_data.py
+|   |-- step2_clean_data.py
+|   |-- step3_load_mysql.py
+|   |-- step4_analysis.py
+|   |-- step5_visualizations.py
+|   |-- step6_forecasting.py
+|   |-- step7_excel_report.py
+|   `-- step8_validate_outputs.py
+|-- data/
+|   |-- raw/
+|   `-- cleaned/
+|-- reports/
+|   |-- charts/
+|   |-- excel/
+|   `-- presentation/
+|-- docs/
+|-- sql/
+`-- powerbi/
 ```
 
 ## Setup
@@ -48,7 +53,7 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Optional MySQL setup:
+Optional MySQL setup is configured in `config.py`:
 
 ```python
 MYSQL_CONFIG = {
@@ -92,6 +97,36 @@ Run a single step:
 python run_pipeline.py --step 5
 ```
 
+## New Data Workflow
+
+To analyze new data:
+
+1. Replace or edit `data/raw/sales_data_raw.csv`.
+2. Keep the same column names expected by the pipeline.
+3. Run:
+
+```bash
+python run_pipeline.py --use-existing-data
+```
+
+The pipeline will clean the existing CSV and regenerate analytics, charts, forecast output, Excel report, and validation results.
+
+## Localhost Dashboard
+
+Run the interactive Streamlit dashboard:
+
+```bash
+streamlit run app.py
+```
+
+Then open:
+
+```text
+http://localhost:8501
+```
+
+The dashboard shows KPI cards, filters, trends, region/category performance, top products, top customers, discount impact, and forecast results.
+
 ## Pipeline Steps
 
 | Step | Script | Purpose |
@@ -103,6 +138,7 @@ python run_pipeline.py --step 5
 | 5 | `step5_visualizations.py` | Generates chart images. |
 | 6 | `step6_forecasting.py` | Compares forecasting models and creates a 6-month forecast. |
 | 7 | `step7_excel_report.py` | Builds the Excel dashboard/report workbook. |
+| 8 | `step8_validate_outputs.py` | Validates files, schemas, charts, workbook sheets, forecast, and totals. |
 
 ## Current Results
 
@@ -134,6 +170,7 @@ python run_pipeline.py --step 5
 | Power BI DAX measures | `powerbi/smart_sales_measures.dax` |
 | Power BI date table | `powerbi/date_table.dax` |
 | Power BI theme | `powerbi/smart_sales_theme.json` |
+| Streamlit dashboard | `app.py` |
 | Validation step | `scripts/step8_validate_outputs.py` |
 | Submission docs | `docs/` |
 
@@ -180,23 +217,7 @@ The pipeline includes a final validation step:
 python run_pipeline.py --step 8
 ```
 
-This checks the generated CSV files, analysis cache, chart files, Excel workbook sheets, forecast horizon, and key business totals.
-
-## Localhost Dashboard
-
-Run the interactive Streamlit dashboard:
-
-```bash
-streamlit run app.py
-```
-
-Then open:
-
-```text
-http://localhost:8501
-```
-
-Use this dashboard to explore KPIs, filters, trends, regions, categories, top products, customers, discount impact, and forecast results.
+This checks generated CSV files, analysis cache, chart files, Excel workbook sheets, forecast horizon, and key business totals.
 
 ## Submission Support
 
@@ -205,6 +226,12 @@ The `docs/` folder includes:
 - `FINAL_SUBMISSION_CHECKLIST.md`
 - `PRESENTATION_OUTLINE.md`
 - `VIVA_QUESTIONS.md`
+
+## Important Notes
+
+- If the Excel report is open, Step 7 cannot overwrite it. Close Excel or the File Explorer preview pane, then rerun the pipeline.
+- If Streamlit asks for an email the first time, leave it blank and press Enter.
+- For real data, keep the required CSV column names unchanged.
 
 ## Future Scope
 
